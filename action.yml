@@ -1,0 +1,57 @@
+name: ReceiptEdit Invoice PDF
+description: Make an invoice, quote or receipt PDF from JSON with the free ReceiptEdit API and save it in your workflow.
+author: ReceiptEdit
+branding:
+  icon: file-text
+  color: blue
+
+inputs:
+  type:
+    description: Document to make. "invoice" (also quotes, estimates, credit notes, purchase orders and packing slips through document_type) or "receipt".
+    required: false
+    default: invoice
+  payload:
+    description: The request body as a JSON string. Use this or payload-file.
+    required: false
+    default: ""
+  payload-file:
+    description: Path to a JSON file with the request body, relative to the workspace. Use this or payload.
+    required: false
+    default: ""
+  api-key:
+    description: Your free ReceiptEdit API key (re_live_...) from https://receiptedit.com/account/developer. Pass it from a secret. Needed to make a file; not needed with dry-run.
+    required: true
+  output-path:
+    description: Where to save the file, relative to the workspace. Defaults to receiptedit-<type>.<format>.
+    required: false
+    default: ""
+  dry-run:
+    description: When "true", only checks the payload and works out the totals. No key is needed, no file is made and nothing counts toward your limit.
+    required: false
+    default: "false"
+  idempotency-key:
+    description: Optional unique value, for example a UUID. Repeating a request with the same key and body returns the same document for 24 hours and does not count again.
+    required: false
+    default: ""
+  api-url:
+    description: Base URL of the API.
+    required: false
+    default: https://receiptedit.com
+
+outputs:
+  file:
+    description: Path of the saved file. Empty in dry-run.
+  document-id:
+    description: Document ID stamped into the file information. Empty in dry-run.
+  total:
+    description: Document total in the document currency.
+  currency:
+    description: Currency of the total, for example USD.
+  remaining:
+    description: Documents left this month for your account. Empty in dry-run.
+  download-url:
+    description: Download link valid for 24 hours, when the payload asks for output "link".
+
+runs:
+  using: node24
+  main: index.js

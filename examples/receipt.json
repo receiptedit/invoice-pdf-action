@@ -1,0 +1,17 @@
+{
+  "layout": "thermal",
+  "number": "R-2041",
+  "date": "2026-12-19",
+  "time": "14:05",
+  "seller": {
+    "name": "Elm Street Bakehouse",
+    "address": "5 Elm Street\nAustin, TX 78701"
+  },
+  "items": [
+    { "description": "Sourdough loaf", "quantity": 2, "unit_price": 6.5 },
+    { "description": "Latte", "quantity": 1, "unit_price": 4.75 }
+  ],
+  "tax_rate": 8.25,
+  "payment_method": "Card",
+  "barcode": "R-2041"
+}

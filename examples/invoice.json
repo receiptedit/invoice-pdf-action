@@ -1,0 +1,21 @@
+{
+  "number": "INV-1001",
+  "date": "2026-12-19",
+  "currency": "USD",
+  "seller": {
+    "name": "Northwind Studio",
+    "address": "120 Harbor Road\nPortland, OR 97201",
+    "email": "billing@northwind.example"
+  },
+  "buyer": {
+    "name": "Contoso",
+    "address": "48 Market Street\nSeattle, WA 98101"
+  },
+  "items": [
+    { "description": "Logo design", "quantity": 3, "unit_price": 85 },
+    { "description": "Brand guide", "quantity": 1, "unit_price": 240 }
+  ],
+  "tax_rate": 8.25,
+  "tax_label": "Sales tax",
+  "notes": "Thank you for your business."
+}

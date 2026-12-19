@@ -1,0 +1,83 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    name: Check payloads (no key)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Invoice from a file
+        id: invoice
+        uses: ./
+        with:
+          type: invoice
+          payload-file: examples/invoice.json
+          dry-run: "true"
+
+      - name: Receipt from inline JSON
+        id: receipt
+        uses: ./
+        with:
+          type: receipt
+          dry-run: "true"
+          payload: |
+            {
+              "seller": { "name": "Elm Street Bakehouse" },
+              "items": [
+                { "description": "Sourdough loaf", "quantity": 2, "unit_price": 6.5 },
+                { "description": "Latte", "quantity": 1, "unit_price": 4.75 }
+              ],
+              "tax_rate": 8.25
+            }
+
+      - name: Check totals
+        env:
+          INVOICE_TOTAL: ${{ steps.invoice.outputs.total }}
+          RECEIPT_TOTAL: ${{ steps.receipt.outputs.total }}
+        run: |
+          echo "Invoice total: $INVOICE_TOTAL, receipt total: $RECEIPT_TOTAL"
+          test "$INVOICE_TOTAL" = "535.84"
+          test "$RECEIPT_TOTAL" = "19.21"
+
+  make-pdf:
+    name: Make a PDF (runs only when the RECEIPTEDIT_API_KEY secret is set)
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.RECEIPTEDIT_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skip without a key
+        if: env.HAS_KEY != 'true'
+        run: echo "No RECEIPTEDIT_API_KEY secret, so no file is made. The dry-run job checks the action."
+
+      - name: Make the invoice
+        id: pdf
+        if: env.HAS_KEY == 'true'
+        uses: ./
+        with:
+          type: invoice
+          payload-file: examples/invoice.json
+          api-key: ${{ secrets.RECEIPTEDIT_API_KEY }}
+          output-path: out/invoice.pdf
+
+      - name: Check the file
+        if: env.HAS_KEY == 'true'
+        run: |
+          head -c 5 "${{ steps.pdf.outputs.file }}" | grep -q '%PDF-'
+          echo "Document ${{ steps.pdf.outputs.document-id }}, total ${{ steps.pdf.outputs.total }}, left this month ${{ steps.pdf.outputs.remaining }}"
+
+      - uses: actions/upload-artifact@v7
+        if: env.HAS_KEY == 'true'
+        with:
+          name: invoice
+          path: out/invoice.pdf
